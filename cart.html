@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cart</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body { background:#fff5f8; }
+</style>
+</head>
+<body>
+
+<div class="container mt-5">
+<h2>Your Cart 🛒</h2>
+
+<table class="table">
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Total</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="cartItems"></tbody>
+</table>
+
+<h4>Total: $<span id="total">0</span></h4>
+<a href="checkout.html" class="btn btn-dark">Checkout</a>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let total = 0;
+
+function displayCart(){
+    let table = document.getElementById("cartItems");
+    table.innerHTML="";
+    total=0;
+
+    cart.forEach((item,i)=>{
+        let itemTotal = item.price*item.quantity;
+        total+=itemTotal;
+
+        table.innerHTML += `
+        <tr>
+        <td>${item.name}</td>
+        <td>$${item.price}</td>
+        <td>
+        <button onclick="inc(${i})">+</button>
+        ${item.quantity}
+        <button onclick="dec(${i})">-</button>
+        </td>
+        <td>$${itemTotal}</td>
+        <td><button onclick="removeItem(${i})">Remove</button></td>
+        </tr>`;
+    });
+
+    document.getElementById("total").innerText=total;
+}
+
+function inc(i){
+    cart[i].quantity++;
+    localStorage.setItem("cart",JSON.stringify(cart));
+    displayCart();
+}
+
+function dec(i){
+    if(cart[i].quantity>1){
+        cart[i].quantity--;
+    } else {
+        cart.splice(i,1);
+    }
+    localStorage.setItem("cart",JSON.stringify(cart));
+    displayCart();
+}
+
+function removeItem(i){
+    cart.splice(i,1);
+    localStorage.setItem("cart",JSON.stringify(cart));
+    displayCart();
+}
+
+displayCart();
+</script>
+
+</body>
+</html>
